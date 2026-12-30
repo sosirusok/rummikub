@@ -8,7 +8,16 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="app" data-screen="login"></div>
+  <div id="app" data-screen="login">
+    <div class="screen center" style="justify-content:center"><div style="flex:none;padding:0 20px"><h2>🎮 게임 허브</h2><p class="muted" id="bootMsg">불러오는 중…</p></div></div>
+  </div>
+  <script>
+    // 외부 스크립트(CDN)가 멈춰 부팅이 시작조차 못 할 때의 안내
+    setTimeout(function () {
+      var m = document.getElementById('bootMsg');
+      if (m && !window.__booted) m.innerHTML = '로딩이 오래 걸리고 있어요. 인터넷 연결이나 광고 차단 앱을 확인해 주세요.<br><br><button class="btn btn--primary" onclick="location.reload()">다시 시도</button>';
+    }, 10000);
+  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

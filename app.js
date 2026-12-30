@@ -47,14 +47,25 @@ function minOf(game) { return game === 'mafia' ? 4 : 2; }       // 게임별 최
 function statsOf(uid) { return lbCache[uid] || {}; }
 
 /* ----------------------------- 부팅 ----------------------------------- */
+const BOOT_TIMEOUT = 8000;       // 서버 무응답 시 안내 화면으로 넘어가는 시간(ms)
+function withTimeout(p, ms, fallback) { return Promise.race([p, new Promise(r => setTimeout(r, ms, fallback))]); }
+function showBootError(title, msg) {
+  app().innerHTML = `<div class="screen center" style="justify-content:center"><div style="flex:none;padding:0 20px"><h2>${title}</h2><p class="muted">${msg}</p><br><button class="btn btn--primary" onclick="location.reload()">다시 시도</button></div></div>`;
+}
 async function boot() {
+  window.__booted = true;
   if (!configReady()) { app().innerHTML = `<div class="screen center" style="justify-content:center"><h2>설정 필요</h2><p class="muted">config.js / supabase_setup.sql 을 확인하세요.</p></div>`; return; }
+  if (typeof supabase === 'undefined') { showBootError('필수 파일을 불러오지 못했어요', '인터넷 연결이나 광고 차단 앱을 확인한 뒤 다시 시도해 주세요.'); return; }
   initSupabase();
-  await syncServerTime();                                  // 오프셋 확보 후 진행(타이머 15초→45초 클럭스큐 방지)
+  const sync = syncServerTime();                           // 오프셋 확보 후 진행(타이머 15초→45초 클럭스큐 방지)
+  if (!await withTimeout(sync, BOOT_TIMEOUT, false)) {
+    showBootError('서버에 연결할 수 없어요', '게임 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.');
+    if (!await sync) return;                               // 느린 연결: 뒤늦게 성공하면 그대로 이어서 진행
+  }
   bindAppInput(handleAct, () => {}, () => false);
   app().addEventListener('pointerdown', rkPointerDown);   // 루미큐브 타일 드래그
   if (TOKEN) {
-    ME = await apiMe(TOKEN);
+    ME = await withTimeout(apiMe(TOKEN), BOOT_TIMEOUT, undefined);
     if (ME) TOKEN = ME.token;
     else if (ME === null) { localStorage.removeItem('rk_token'); TOKEN = null; }   // null=토큰무효 → 정리(undefined=일시오류는 토큰 보존)
   }
