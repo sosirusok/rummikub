@@ -50,7 +50,7 @@ function statsOf(uid) { return lbCache[uid] || {}; }
 const BOOT_TIMEOUT = 8000;       // 서버 무응답 시 안내 화면으로 넘어가는 시간(ms)
 function withTimeout(p, ms, fallback) { return Promise.race([p, new Promise(r => setTimeout(r, ms, fallback))]); }
 function showBootError(title, msg) {
-  app().innerHTML = `<div class="screen center" style="justify-content:center"><h2>${title}</h2><p class="muted">${msg}</p><button class="btn btn--primary" onclick="location.reload()">다시 시도</button></div>`;
+  app().innerHTML = `<div class="screen center" style="justify-content:center"><div style="flex:none;padding:0 20px"><h2>${title}</h2><p class="muted">${msg}</p><br><button class="btn btn--primary" onclick="location.reload()">다시 시도</button></div></div>`;
 }
 async function boot() {
   window.__booted = true;
